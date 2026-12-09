@@ -79,17 +79,19 @@
     var q = state.q.trim().toLowerCase();
     var list = PLAYERS.filter(function (r) {
       if (state.region && r[P.region] !== state.region) return false;
-      if (q && (r[P.tag] || '').toLowerCase().indexOf(q) < 0 && (r[P.team] || '').toLowerCase().indexOf(q) < 0) return false;
+      if (q && (r[P.tag] || '').toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var per = 100, pages = Math.max(1, Math.ceil(list.length / per));
     if (state.page >= pages) state.page = pages - 1;
 
     var html = '<h1>Classement RLCS 3v3 Europe</h1>' +
-      '<p class="sub">Les ' + num(META.maxRank) + ' meilleurs joueurs européens selon leurs tops en RLCS (Opens et LCQ Europe, Majors, Worlds) depuis ' +
+      '<p class="callout">Ce classement ne mesure pas le niveau des joueurs : il est calculé uniquement sur leurs <b>résultats aux RLCS Opens</b> ' +
+      '(et aux LCQ, Majors et Worlds quand ils sont sur start.gg).</p>' +
+      '<p class="sub">Les ' + num(META.maxRank) + ' meilleurs joueurs européens selon leurs places en RLCS depuis ' +
       new Date((META.first || 0) * 1000).getFullYear() + '. <a href="#/regles">Les règles</a></p>' + newsLine() +
       '<div class="filters">' +
-      '<input type="search" id="f-q" placeholder="Joueur ou équipe" value="' + esc(state.q) + '">' +
+      '<input type="search" id="f-q" placeholder="Chercher un joueur" value="' + esc(state.q) + '">' +
       '<span class="count">' + num(list.length) + ' joueurs</span></div>' +
       '<div class="scroll"><table><thead><tr><th class="num">#</th><th></th><th>Joueur</th><th>Meilleur top</th><th class="num">Events</th></tr></thead><tbody>';
 
@@ -100,7 +102,7 @@
       html += '<tr>' +
         '<td class="num rank">' + r[P.rank] + (isTied(r) ? '<span class="eq" title="Ex aequo">=</span>' : '') + '</td>' +
         '<td>' + move(r) + '</td>' +
-        '<td><a href="#/joueur/' + r[P.id] + '">' + esc(r[P.tag]) + '</a><span class="team">' + esc(r[P.team]) + '</span></td>' +
+        '<td><a href="#/joueur/' + r[P.id] + '">' + esc(r[P.tag]) + '</a></td>' +
         '<td class="best"><b>' + topLabel(best[1], best[2]) + (same > 1 ? ' ×' + same : '') + '</b> <span class="muted">' + (same > 1 ? 'dont ' : '') + evName(ev) + '</span></td>' +
         '<td class="num">' + res.length + '</td></tr>';
     });
@@ -125,16 +127,16 @@
 
     var html = '<p><a href="#/" class="muted">← Classement</a></p>' +
       '<div class="hero"><span class="big">#' + r[P.rank] + '</span><h1>' + esc(r[P.tag]) + '</h1>' + move(r) + '</div>' +
-      '<p class="sub">' + esc(r[P.team] || '') + (r[P.region] ? ' · ' + esc(REGIONS[r[P.region]] || r[P.region]) : '') + (profile ? ' · ' + profile : '') + '</p>' +
+      '<p class="sub">' + [r[P.region] ? esc(REGIONS[r[P.region]] || r[P.region]) : '', profile].filter(Boolean).join(' · ') + '</p>' +
       '<div class="facts"><span><b>' + res.length + '</b> events RLCS</span><span><b>' + titles + '</b> victoire' + (titles > 1 ? 's' : '') + '</span><span><b>' + top8 + '</b> top 8</span></div>';
     if (r[P.note] && r[P.note] !== 'ex') html += '<p class="callout">' + esc(r[P.note]) + '</p>';
     else if (r[P.note] === 'ex') html += '<p class="callout">Ex aequo : mêmes tops qu\'un ou plusieurs autres joueurs (pas de départage au-delà du top ' + META.tieTop + ').</p>';
 
-    html += '<h2>Ses tops, du meilleur au moins bon</h2><div class="scroll"><table><thead><tr><th>Top</th><th>Event</th><th class="hide-sm">Date</th><th>Équipe</th><th class="num hide-sm">Équipes</th></tr></thead><tbody>';
+    html += '<h2>Ses tops, du meilleur au moins bon</h2><div class="scroll"><table><thead><tr><th>Top</th><th>Event</th><th class="hide-sm">Date</th><th class="num hide-sm">Équipes</th></tr></thead><tbody>';
     res.forEach(function (x) {
       var ev = EVENTS[x[0]];
       html += '<tr><td><b>' + topLabel(x[1], x[2]) + '</b></td><td>' + evLink(ev) + '</td><td class="hide-sm muted">' + date(ev[E.start]) + '</td>' +
-        '<td>' + esc(x[3]) + '</td><td class="num hide-sm muted">' + num(ev[E.entrants]) + '</td></tr>';
+        '<td class="num hide-sm muted">' + num(ev[E.entrants]) + '</td></tr>';
     });
     html += '</tbody></table></div>';
     app.innerHTML = html;
@@ -184,7 +186,7 @@
   function renderRules() {
     setNav('rules');
     app.innerHTML = '<div class="rules"><h1>Les règles</h1>' +
-      '<p>RLRT classe les <b>joueurs européens</b> selon leurs <b>tops en RLCS 3v3</b> : leur place finale dans chaque event officiel publié sur start.gg (Opens et Last Chance Qualifiers Europe, et Majors/Worlds quand ils y sont). ' +
+      '<p>RLRT ne mesure pas le niveau des joueurs (rang en jeu, MMR…) : il classe les <b>joueurs européens</b> uniquement selon leurs <b>résultats aux RLCS Opens</b>, c\'est-à-dire leur place finale dans chaque event officiel publié sur start.gg (Opens et Last Chance Qualifiers Europe, et Majors/Worlds quand ils y sont). ' +
       'Un joueur compte comme européen si son dernier Open ou LCQ était en Europe. ' +
       num(META.events) + ' events et ' + num(META.sets) + ' séries sont pris en compte.</p>' +
       '<h2>Comparer deux joueurs</h2><ol>' +
@@ -199,7 +201,8 @@
       '<p>Des coéquipiers qui ont tout joué ensemble restent ex aequo (marqués « = »). Après le rang ' + META.tieTop + ', les égalités ne sont pas départagées.</p>' +
       '<h2>Limites</h2><ul>' +
       '<li>Seuls les events RLCS publiés sur start.gg comptent. Les Regionals, et les Majors et Worlds depuis 2025, ne sont pas sur start.gg.</li>' +
-      '<li>start.gg ne dit pas qui a joué chaque série : tout le roster inscrit (remplaçant compris) prend le top.</li></ul>' +
+      '<li>Les remplaçants inscrits dans une équipe (souvent le manager) ne prennent pas le top de l\'équipe : seuls les titulaires le gardent.</li>' +
+      '<li>Les équipes ne sont pas affichées : celles inscrites sur start.gg ne sont souvent plus d\'actualité.</li></ul>' +
       '<p class="muted">Données mises à jour le ' + date(META.generated) + '. Source : API officielle de start.gg.</p></div>';
   }
 
