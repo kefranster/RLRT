@@ -29,7 +29,10 @@
   }
   function evName(ev) {
     // « RLCS 2026 - Europe Open 4 » -> « 2026 · Europe Open 4 »
-    return esc(String(ev[E.tname] || '').replace(/^\s*RLCS\s*(20\d\d)\s*[-–:]?\s*/i, '$1 · '));
+    // « Club Championship - Europe Club Kick-Off Open » -> « 2027 · Europe Kick-Off Open »
+    var n = String(ev[E.tname] || '');
+    if (/^\s*Club Championship\s*[-–:]/i.test(n)) return esc((ev[E.season] ? ev[E.season] + ' · ' : '') + n.replace(/^\s*Club Championship\s*[-–:]\s*/i, '').replace(/\bClub\s+/i, ''));
+    return esc(n.replace(/^\s*RLCS\s*(20\d\d)\s*[-–:]?\s*/i, '$1 · '));
   }
   function evLink(ev) {
     return '<a href="https://www.start.gg/' + esc(ev[E.slug]) + '" target="_blank" rel="noopener" title="Voir sur start.gg">' + evName(ev) + '</a>';
