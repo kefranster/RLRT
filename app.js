@@ -23,8 +23,8 @@
   var nf = new Intl.NumberFormat('fr-FR');
   function num(n) { return nf.format(n || 0); }
   function date(ts) { return ts ? new Date(ts * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; }
-  function topLabel(p, upper) {
-    if (upper > p) return 'Top ' + upper;
+  // Place affichée comme sur start.gg : une place partagée garde le premier rang (5e-8e -> « 5e »).
+  function topLabel(p) {
     return p === 1 ? '1er' : p + 'e';
   }
   function evName(ev) {
@@ -125,7 +125,7 @@
     if (!r) { app.innerHTML = '<p>Ce joueur n\'est pas dans le top ' + num(META.maxRank) + '. <a href="#/">Retour au classement</a></p>'; return; }
     var res = r[P.res];
     var titles = res.filter(function (x) { return x[1] === 1; }).length;
-    var top8 = res.filter(function (x) { return x[2] <= 8; }).length;
+    var top8 = res.filter(function (x) { return x[1] <= 8; }).length;
     var profile = r[P.user] ? '<a href="https://www.start.gg/' + esc(r[P.user]) + '" target="_blank" rel="noopener">Profil start.gg</a>' : '';
 
     var html = '<p><a href="#/" class="muted">← Classement</a></p>' +
@@ -194,7 +194,7 @@
       num(META.events) + ' events et ' + num(META.sets) + ' séries sont pris en compte.</p>' +
       '<h2>Comparer deux joueurs</h2><ol>' +
       '<li>Un top aux Worlds passe avant un top en Major, qui passe avant un top en Open ou en LCQ.</li>' +
-      '<li>Au même niveau, la meilleure place passe devant (1er, 2e, 3e, Top 4, Top 6, Top 8…). Une place partagée s\'affiche « Top N » (par ex. 5e-6e = Top 6).</li>' +
+      '<li>Au même niveau, la meilleure place passe devant (1er, 2e, 3e, 5e, 9e…). Les places sont celles affichées sur start.gg : une place partagée garde le premier rang (par ex. 5e-8e s\'affiche « 5e »).</li>' +
       '<li>On compare d\'abord le meilleur top de chacun, puis le 2e meilleur, et ainsi de suite.</li>' +
       '<li>À tops égaux, celui qui a un top de plus passe devant.</li></ol>' +
       '<h2>Égalité parfaite (top ' + META.tieTop + ')</h2><p>Si deux joueurs ont exactement les mêmes tops :</p><ol>' +
